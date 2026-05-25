@@ -1,0 +1,63 @@
+
+DATASET OVERVIEW
+────────────────
+  • 150 samples, 4 numerical features, 1 categorical target (Species)
+  • Three perfectly balanced classes: Iris-setosa, Iris-versicolor, Iris-virginica
+    (50 samples each — no class imbalance to address)
+  • No missing values found.
+
+FEATURE INSIGHTS (from EDA)
+────────────────────────────
+  • Iris-setosa is linearly separable from the other two species on petal
+    dimensions (PetalLengthCm & PetalWidthCm).  Even sepal width alone
+    separates setosa well.
+  • Iris-versicolor and Iris-virginica overlap slightly, making them the harder
+    pair to distinguish — this is reflected in occasional off-diagonal entries
+    in the confusion matrices.
+  • PetalLengthCm and PetalWidthCm are strongly correlated (r ≈ 0.96) and are
+    the most discriminative features (confirmed by Random Forest importances).
+
+PREPROCESSING
+─────────────
+  • Dropped the 'Id' column (non-informative row index).
+  • Applied StandardScaler to all features.  This is critical for distance-based
+    (KNN) and margin-based (SVM, LR) models; tree models are scale-invariant but
+    scaling doesn't hurt them.
+  • Target labels encoded with LabelEncoder: setosa→0, versicolor→1, virginica→2.
+
+MODEL RESULTS SUMMARY
+──────────────────────
+                        Test Accuracy (%)  CV Mean Acc (%)  CV Std (%)
+Model                                                                 
+Logistic Regression                 93.33            95.83        2.64
+Support Vector Machine              96.67            96.67        1.67
+Random Forest                       90.00            95.00        3.12
+K-Nearest Neighbors                 93.33            95.00        3.12
+
+BEST MODEL: Support Vector Machine
+  Test Accuracy : 96.67%
+  CV Mean Acc   : 96.67%
+
+WHY THIS MODEL?
+  All four models perform very well on this dataset (≥93%), which is expected
+  because the Iris dataset is relatively clean and well-separated.
+
+  • Logistic Regression  — Strong linear baseline. Fast, interpretable.
+  • SVM (RBF kernel)     — Excellent for small datasets; handles the slight
+                           non-linear overlap between versicolor & virginica.
+  • Random Forest        — Robust ensemble; naturally handles non-linearity;
+                           provides feature importance scores.
+  • KNN                  — Simple, non-parametric; competitive on normalised data.
+
+  Support Vector Machine achieves the highest combined test + CV accuracy,
+  indicating it generalises best while not overfitting.
+
+LIMITATIONS & FUTURE WORK
+───────────────────────────
+  • Dataset is small (150 samples) — results may vary with different random seeds.
+  • Hyperparameter tuning (GridSearchCV / RandomizedSearchCV) could squeeze out
+    additional performance.
+  • Dimensionality reduction (PCA) could be explored for 2-D decision boundary
+    visualisation.
+  • Production deployment would benefit from a cross-validation leaderboard with
+    confidence intervals rather than a single test-set evaluation.
